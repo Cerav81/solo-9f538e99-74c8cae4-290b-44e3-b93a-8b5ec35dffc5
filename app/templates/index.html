@@ -13,6 +13,7 @@
 
   <section class="panel">
     <h2>集群与阶段</h2>
+    <div id="verify-banner" class="verify-banner hidden" role="status"></div>
     <div class="grid">
       <div><span class="label">阶段</span><span id="phase" class="pill">…</span></div>
       <div><span class="label">槽</span><span id="slot">…</span></div>
@@ -23,8 +24,10 @@
     <div class="actions">
       <button id="btn-migrate">迁移下一个键</button>
       <button id="btn-commit" class="primary">提交槽归属</button>
+      <button id="btn-verify" class="ghost">重新核对</button>
       <button id="btn-reset" class="ghost">重置演示</button>
     </div>
+    <div id="verify-detail" class="verify-detail hidden"></div>
     <ul id="keys" class="keys"></ul>
     <ul id="log" class="log"></ul>
   </section>

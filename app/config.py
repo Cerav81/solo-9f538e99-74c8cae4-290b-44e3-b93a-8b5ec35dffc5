@@ -35,6 +35,7 @@ class Config:
     sample_keys: tuple[str, ...]
     read_timeout_s: float
     connect_timeout_s: float
+    verify_timeout_s: float
     max_batch: int
 
     def addresses(self) -> list[tuple[str, int]]:
@@ -70,5 +71,6 @@ def load_config() -> Config:
         sample_keys=sample_keys,
         read_timeout_s=float(os.environ.get("READ_TIMEOUT_MS", "1500")) / 1000.0,
         connect_timeout_s=float(os.environ.get("CONNECT_TIMEOUT_MS", "1500")) / 1000.0,
+        verify_timeout_s=float(os.environ.get("VERIFY_TIMEOUT_MS", "1500")) / 1000.0,
         max_batch=int(os.environ.get("MAX_BATCH_KEYS", "64")),
     )

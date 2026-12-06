@@ -20,7 +20,9 @@ def create_app() -> Flask:
 
     @app.get("/api/status")
     def api_status():
-        return jsonify(demo.status())
+        # Every status fetch is a fresh read-only cross-check of Redis, so a
+        # page reload after a Web restart or node recovery re-derives progress.
+        return jsonify(demo.status(reconcile_now=True))
 
     @app.get("/api/cluster")
     def api_cluster():

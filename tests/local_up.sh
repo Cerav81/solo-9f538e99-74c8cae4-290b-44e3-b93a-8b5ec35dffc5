@@ -28,16 +28,27 @@ for port in $PORTS; do
   fi
 done
 
+# `cluster-bus-port-protected-mode` exists only in Redis 8+; older servers
+# reject the directive. The Compose target pins redis:8.x, while this harness
+# is also exercised with a locally built Redis 7.
+REDIS_MAJOR="$("$REDIS_SERVER" --version 2>/dev/null | sed -n 's/.*v=\([0-9][0-9]*\)\..*/\1/p' | head -1)"
+BUS_PROTECT_FLAG=""
+if [ "${REDIS_MAJOR:-0}" -ge 8 ] 2>/dev/null; then
+  BUS_PROTECT_FLAG="--cluster-bus-port-protected-mode no"
+fi
+echo "using redis-server $("$REDIS_SERVER" --version 2>/dev/null | head -1) (major=${REDIS_MAJOR:-unknown})"
+
 for port in $PORTS; do
   node_dir="$ROOT/node-$port"
   rm -rf "$node_dir"
   mkdir -p "$node_dir"
+  # shellcheck disable=SC2086 # BUS_PROTECT_FLAG is intentionally word-split (empty on Redis < 8)
   "$REDIS_SERVER" \
     --port "$port" \
     --cluster-enabled yes \
     --cluster-config-file nodes.conf \
     --cluster-node-timeout 5000 \
-    --cluster-bus-port-protected-mode no \
+    $BUS_PROTECT_FLAG \
     --protected-mode no \
     --appendonly no \
     --save '' \

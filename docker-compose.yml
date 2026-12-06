@@ -124,6 +124,7 @@ services:
       SAMPLE_KEYS: "{account}:1000,{account}:1001"
       READ_TIMEOUT_MS: "1500"
       CONNECT_TIMEOUT_MS: "1500"
+      VERIFY_TIMEOUT_MS: "1500"
       MAX_BATCH_KEYS: "64"
     ports:
       - "8080:8080"

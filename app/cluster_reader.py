@@ -65,7 +65,8 @@ class GetResult:
 
 
 class ClusterReader:
-    def __init__(self, seed_nodes: list[tuple[str, int]], connect_timeout: float = 2.0):
+    def __init__(self, seed_nodes: list[tuple[str, int]], connect_timeout: float = 2.0,
+                 refresh_on_init: bool = True):
         if not seed_nodes:
             raise ValueError("at least one seed node is required")
         self.seed_nodes = list(seed_nodes)
@@ -76,7 +77,20 @@ class ClusterReader:
         # CLUSTER SLOTS) to the node id we know it by.
         self.id_by_addr: dict[tuple[str, int], str] = {}
         self._topology_lock = threading.Lock()
-        self.refresh_from_cluster()
+        if refresh_on_init:
+            self.refresh_from_cluster()
+
+    def learn_slot_owner(self, slot: int, node_id: str, addr: tuple[str, int]) -> None:
+        """Adopt an externally verified slot owner (read-only reconciliation).
+
+        Keeps the redirect reader's topology consistent with what the
+        reconciler observed on every node, so reads route straight to the
+        recovered owner instead of waiting for a MOVED.
+        """
+        with self._topology_lock:
+            self.addrs[node_id] = addr
+            self.id_by_addr[addr] = node_id
+        self.slot_map.set_owner(slot, node_id)
 
     # -- topology ----------------------------------------------------------
     def raw_command(self, node: tuple[str, int], *args) -> object:
